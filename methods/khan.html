@@ -1,0 +1,267 @@
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Drag and Drop File</title>
+
+<style>
+body{
+  margin:0;
+  font-family:sans-serif;
+  overflow:hidden;
+  background:#fff;
+}
+
+#panel{
+  width:420px;
+  padding:20px;
+  border:2px dashed #aaa;
+  text-align:center;
+  font-size:18px;
+  color:#555;
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  background:#fff;
+  z-index:10;
+}
+
+#drop-area{
+  padding:40px 10px;
+  cursor:pointer;
+}
+
+#drop-area.drag{
+  background:#f0f0f0;
+}
+
+#html-input{
+  width:100%;
+  height:140px;
+  resize:vertical;
+  margin-top:15px;
+  box-sizing:border-box;
+  font-family:monospace;
+}
+
+#run-html{
+  margin-top:10px;
+  padding:10px 20px;
+  cursor:pointer;
+}
+
+#open-window{
+  margin-top:10px;
+  padding:10px 20px;
+  cursor:pointer;
+}
+
+
+
+iframe{
+  position:absolute;
+  top:0;
+  left:0;
+  width:100vw;
+  height:100vh;
+  border:none;
+  background:white;
+  display:none;
+}
+
+#fullscreen-btn{
+  position:fixed;
+  top:5px;
+  left:5px;
+  width:22px;
+  height:22px;
+  border:none;
+  border-radius:4px;
+  font-size:11px;
+  cursor:pointer;
+  z-index:9999;
+  display:none;
+}
+</style>
+</head>
+
+<body>
+
+<div id="panel">
+
+  <div id="drop-area">
+    Drag HTML file here or click to upload
+  </div>
+
+  <input type="file" id="file-input" accept=".htm,.html">
+
+  <textarea id="html-input" placeholder="Or paste HTML code here..."></textarea>
+
+  <br>
+
+  <button id="run-html">Run HTML</button>
+  <button id="open-window">Open window</button>
+
+</div>
+
+<button id="fullscreen-btn">F</button>
+
+<script>
+var panel = document.getElementById("panel");
+var dropArea = document.getElementById("drop-area");
+var fileInput = document.getElementById("file-input");
+var htmlInput = document.getElementById("html-input");
+var runButton = document.getElementById("run-html");
+var uploadedCode = '';
+
+var iframe = document.createElement("iframe");
+iframe.id = "file-content";
+iframe.style.width = '100%';
+iframe.style.height = '100%';
+iframe.style.border = 'none';
+iframe.style.display = 'none';
+iframe.sandbox = 'allow-downloads allow-forms allow-modals allow-orientation-lock allow-pointer-lock allow-popups allow-popups-to-escape-sandbox allow-presentation allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation allow-top-navigation-by-user-activation';
+iframe.src = "/";
+document.body.appendChild(iframe);
+
+function getHTML() {
+  return uploadedCode || htmlInput.value;
+}
+
+function renderHTML(html) {
+
+  htmlInput.value = '';
+
+  try {
+
+    var doc =
+      iframe.contentDocument ||
+      iframe.contentWindow.document;
+
+    doc.open();
+    doc.write(html);
+    doc.close();
+
+  } catch(err) {
+
+    console.log("doc.write failed, using srcdoc fallback");
+    iframe.srcdoc = html;
+
+  }
+
+  iframe.style.display = 'block';
+  panel.style.display = 'none';
+  fullscreenBtn.style.display = 'block';
+}
+
+function loadFile(file) {
+
+  if (!file) return;
+
+  var reader = new FileReader();
+
+  reader.onload = function(e) {
+    uploadedCode = e.target.result;
+  };
+
+  reader.readAsText(file);
+}
+
+dropArea.addEventListener("click", function() {
+  fileInput.click();
+});
+
+fileInput.addEventListener("change", function(e) {
+  loadFile(e.target.files[0]);
+});
+
+dropArea.addEventListener("dragover", function(e) {
+  e.preventDefault();
+  dropArea.classList.add("drag");
+});
+
+dropArea.addEventListener("dragleave", function() {
+  dropArea.classList.remove("drag");
+});
+
+dropArea.addEventListener("drop", function(e) {
+
+  e.preventDefault();
+
+  dropArea.classList.remove("drag");
+
+  var file = e.dataTransfer.files[0];
+
+  loadFile(file);
+});
+
+runButton.addEventListener("click", function() {
+  renderHTML(getHTML());
+});
+
+document.getElementById("open-window").addEventListener("click", function() {
+
+  var code = getHTML();
+
+  var newWindow = window.open('https://e.com', '_blank');
+
+  newWindow.document.open();
+  newWindow.document.write();
+  newWindow.document.close();
+
+  newWindow.document.body.style.margin = "0";
+  newWindow.document.body.style.padding = "0";
+  newWindow.document.documentElement.style.margin = "0";
+  newWindow.document.documentElement.style.padding = "0";
+
+  var newIframe = newWindow.document.createElement('iframe');
+
+  newIframe.style.width = '100%';
+  newIframe.style.height = '100%';
+  newIframe.style.border = 'none';
+
+  newIframe.sandbox = 'allow-downloads allow-forms allow-modals allow-orientation-lock allow-pointer-lock allow-popups allow-popups-to-escape-sandbox allow-presentation allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation allow-top-navigation-by-user-activation allow-top-navigation-to-custom-protocols';
+
+  newIframe.style.margin = "0";
+  newIframe.style.padding = "0";
+  newIframe.src = "/";
+
+  newWindow.document.body.appendChild(newIframe);
+  newIframe.contentWindow.focus();
+
+  newWindow.document.title = "Home";
+  newWindow.document.documentElement.style.overflow = 'hidden';
+
+  const observer = new MutationObserver(function() {
+    newWindow.document.querySelectorAll("dji-sru").forEach(function(el) {
+      el.remove();
+    });
+  });
+
+  observer.observe(newWindow.document.documentElement, {
+    childList: true,
+    subtree: true
+  });
+
+  let db = 0;
+
+  newIframe.onload = function() {
+    if (db === 0) {
+      db = 1;
+
+      var iframeDoc = newIframe.contentWindow.document;
+
+      iframeDoc.open();
+      iframeDoc.write(code);
+      iframeDoc.close();
+    }
+  };
+
+  newWindow.document.close();
+});
+</script>
+
+</body>
+</html>
