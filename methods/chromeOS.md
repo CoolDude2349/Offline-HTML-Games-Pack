@@ -1,6 +1,6 @@
 Use a code editor and paste the code of [single-file.html](/single-file.html). You can also download the single file and open in **file://**.
 
-Some code editors include [W3Schools](https://www.w3schools.com/html/tryit.asp?filename=tryhtml_default), [Codecademy](https://www.codecademy.com/courses/learn-html-fundamentals/lessons/intro-to-html/exercises/intro), and [CodeHS](codeHS.md).
+Some code editors include [W3Schools](https://www.w3schools.com/html/tryit.asp?filename=tryhtml_default), [Codecademy](https://www.codecademy.com/courses/learn-html-fundamentals/lessons/intro-to-html/exercises/intro), [CodeHS](codeHS.md), and [Khanacademy](khan.md)
 
 Games aren't loading:
 1. Download the repository through your phone or another device (~10-30 minutes)
