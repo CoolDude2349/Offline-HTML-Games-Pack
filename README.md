@@ -1,6 +1,6 @@
 <h1>A collection of offline HTML games.</h1>
 
-<p>A repo filled with 352 offline games that can each run on a single file. No CDNs are used.
+A repo filled with 352 offline games that can each run on a single file. No CDNs are used.
 
 Most of these games are from the [Ultimate Game Stash](https://docs.google.com/document/d/1_FmH3BlSBQI7FGgAQL59-ZPe8eCxs35wel6JUyVaG8Q) but turned offline.
 
